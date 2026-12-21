@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
 import pl.filipizydorczyk.passwordmanager.ui.composable.AddPasswordFloatingButton
 import pl.filipizydorczyk.passwordmanager.ui.composable.AlertDialogAction
 import pl.filipizydorczyk.passwordmanager.ui.composable.EditPasswordModal
@@ -43,7 +44,7 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         val dataViewModel = DataViewModel(applicationContext)
         val shareViewModel = ViewModelProvider(this, object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -165,7 +166,13 @@ fun MainView(viewModel: DataViewModel, shareViewModel: ShareViewModel) {
         NewPasswordModal(
             isOpen = openNewPass.value,
             onDismiss = { openNewPass.value = false },
-            onSave = { name, password -> viewModel.addPassword(name, password); openNewPass.value = false },
+            onSave = { name, password ->
+                if (vault.isNullOrEmpty() || !isKeyUploaded) {
+                    Toast.makeText(context, "Finish configuration first: set a vault and a key in settings", Toast.LENGTH_LONG).show()
+                } else {
+                    viewModel.addPassword(name, password); openNewPass.value = false
+                }
+            },
             onCancel = { openNewPass.value = false }
         )
         PasswordModal(
@@ -183,7 +190,13 @@ fun MainView(viewModel: DataViewModel, shareViewModel: ShareViewModel) {
             isOpen = editPass.value != null,
             onDismiss = { editPass.value = null },
             initialValue = editPass.value,
-            onSave = { newPass -> handlePassEdit(selectedPass.value, newPass) },
+            onSave = { newPass ->
+                if (vault.isNullOrEmpty() || !isKeyUploaded) {
+                    Toast.makeText(context, "Finish configuration first: set a vault and a key in settings", Toast.LENGTH_LONG).show()
+                } else {
+                    handlePassEdit(selectedPass.value, newPass)
+                }
+            },
             onCancel = {editPass.value = null}
         )
         AlertDialogAction(

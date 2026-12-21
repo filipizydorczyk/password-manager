@@ -8,7 +8,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "pl.filipizydorczyk.passwordmanager"
+        applicationId = "pl.filipizydorczyk.passwordmanager2"
         minSdk = 26
         targetSdk = 34
         versionCode = 2
