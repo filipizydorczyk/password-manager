@@ -4,11 +4,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.fragment.app.FragmentActivity
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -23,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import pl.filipizydorczyk.passwordmanager.ui.composable.AddPasswordFloatingButton
 import pl.filipizydorczyk.passwordmanager.ui.composable.AlertDialogAction
 import pl.filipizydorczyk.passwordmanager.ui.composable.EditPasswordModal
@@ -35,16 +39,21 @@ import pl.filipizydorczyk.passwordmanager.ui.composable.StringList
 import pl.filipizydorczyk.passwordmanager.ui.theme.PasswordManagerTheme
 
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
         val dataViewModel = DataViewModel(applicationContext)
+        val shareViewModel = ViewModelProvider(this, object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = ShareViewModel(applicationContext) as T
+        })[ShareViewModel::class.java]
 
         setContent {
             PasswordManagerTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    MainView(dataViewModel)
+                    MainView(dataViewModel, shareViewModel)
                 }
             }
         }
@@ -52,12 +61,13 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainView(viewModel: DataViewModel) {
+fun MainView(viewModel: DataViewModel, shareViewModel: ShareViewModel) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val vault by viewModel.vault.collectAsState(initial = null)
     val isKeyUploaded by viewModel.isKeyUploaded.collectAsState(initial = false)
     val passFiles by viewModel.passFiles.collectAsState(initial = arrayListOf())
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
 
     val query = remember { mutableStateOf("") }
 
@@ -66,9 +76,19 @@ fun MainView(viewModel: DataViewModel) {
     val openNewPass = remember { mutableStateOf(false) }
     val editPass = remember { mutableStateOf<String?>(null) }
     val openAlertDialog = remember { mutableStateOf(false) }
+    val openNewKeyDialog = remember { mutableStateOf(false) }
 
-    val currentPass = remember {
-        derivedStateOf { viewModel.getPassword(selectedPass.value) }
+    val currentPass = remember { mutableStateOf<String?>(null) }
+    val isPassLoading = remember { mutableStateOf(false) }
+    val reloadCounter = remember { mutableStateOf(0) }
+
+    LaunchedEffect(selectedPass.value, reloadCounter.value) {
+        currentPass.value = null
+        if (selectedPass.value != null) {
+            isPassLoading.value = true
+            currentPass.value = viewModel.getPassword(selectedPass.value)
+            isPassLoading.value = false
+        }
     }
 
     fun handleVaultChange(value: Uri?) {
@@ -89,13 +109,19 @@ fun MainView(viewModel: DataViewModel) {
         }
     }
 
+    fun createKey() {
+        if (viewModel.generateKey()) {
+            Toast.makeText(context, "New key created", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     fun handlePassEdit(name: String?, newPass: String) {
         val editedPassName = selectedPass.value
         if(name != null) {
             viewModel.updatePassword(name, newPass)
             editPass.value = null
-            selectedPass.value = null
             selectedPass.value = editedPassName
+            reloadCounter.value++
         }
     }
 
@@ -105,7 +131,7 @@ fun MainView(viewModel: DataViewModel) {
 
 
     Scaffold(
-        topBar = { PasswordManagerAppBar(onSettingsClick = { openSettings.value = true }) },
+        topBar = { PasswordManagerAppBar(isRefreshing = isRefreshing, onSettingsClick = { openSettings.value = true }) },
         floatingActionButton = { AddPasswordFloatingButton( onClick = { openNewPass.value = true } ) }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -119,7 +145,11 @@ fun MainView(viewModel: DataViewModel) {
                     } else {
                         passFiles.filter { it.contains(query.value, ignoreCase = true) }.sortedBy { it }
                     },
-                    onClick = { selectedPass.value = it } )
+                    onClick = { name ->
+                        viewModel.requestAuth(context as FragmentActivity) {
+                            isPassLoading.value = true; currentPass.value = null; selectedPass.value = name
+                        }
+                    } )
             }
         }
 
@@ -127,6 +157,7 @@ fun MainView(viewModel: DataViewModel) {
             isOpen = openSettings.value,
             onDismiss = { openSettings.value = false },
             onKeyAdd = { uri -> handleKeyChange(uri) },
+            onKeyCreate = { if (isKeyUploaded) openNewKeyDialog.value = true else createKey() },
             onVaultAdd = { uri -> handleVaultChange(uri) },
             vault = vault,
             isKeyUploaded = isKeyUploaded
@@ -142,9 +173,11 @@ fun MainView(viewModel: DataViewModel) {
             onDismiss = { selectedPass.value = null },
             label = selectedPass.value,
             password = currentPass.value,
+            isLoading = isPassLoading.value,
             onEdit = { editPass.value = currentPass.value },
             onDelete = { openAlertDialog.value = true },
-            onCancel = { selectedPass.value = null }
+            onCancel = { selectedPass.value = null },
+            shareViewModel = shareViewModel
         )
         EditPasswordModal(
             isOpen = editPass.value != null,
@@ -159,7 +192,15 @@ fun MainView(viewModel: DataViewModel) {
             onConfirmation = { viewModel.removePassword(selectedPass.value!!); selectedPass.value = null; openAlertDialog.value = false },
             dialogTitle = "Are you sure?",
             dialogText = "This action will remove the file with no possibility to roll back",
-            icon = Icons.Default.Info
+            icon = Icons.Default.Delete
+        )
+        AlertDialogAction(
+            open = openNewKeyDialog.value,
+            onDismissRequest = { openNewKeyDialog.value = false },
+            onConfirmation = { createKey(); openNewKeyDialog.value = false },
+            dialogTitle = "Replace existing key?",
+            dialogText = "This will erase the current key and create a new one. You will no longer be able to access passwords encrypted with the old key.",
+            icon = Icons.Default.Warning
         )
 
     }

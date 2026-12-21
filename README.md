@@ -1,14 +1,29 @@
 This password manager was created for personal use and I don't recommend to use it. It uses AES 256 as encryption algorythm and provides cli and anrdoid application.
 
 <div style="display: flex">
-    <img src="./_screenshots/Screenshot%20from%202025-05-19%2018-45-22.png" alt="Screenshot from 2025-05-19 18-45-22" width="200px" height="auto">
-    <img src="./_screenshots/Screenshot%20from%202025-05-19%2018-46-04.png" alt="Screenshot from 2025-05-19 18-46-04" width="200px" height="auto">
-    <img src="./_screenshots/Screenshot%20from%202025-05-19%2018-46-17.png" alt="Screenshot from 2025-05-19 18-46-17" width="200px" height="auto">
-    <img src="./_screenshots/Screenshot%20from%202025-05-19%2018-46-29.png" alt="Screenshot from 2025-05-19 18-46-29" width="200px" height="auto">
-    <img src="./_screenshots/Screenshot%20from%202025-05-19%2018-46-47.png" alt="Screenshot from 2025-05-19 18-46-47" width="200px" height="auto">
-    <img src="./_screenshots/Screenshot%20from%202025-05-19%2018-46-57.png" alt="Screenshot from 2025-05-19 18-46-57" width="200px" height="auto">
-    <img src="./_screenshots/Screenshot%20from%202025-05-19%2018-47-06.png" alt="Screenshot from 2025-05-19 18-47-06" width="200px" height="auto">
-    <img src="./_screenshots/Screenshot%20from%202025-05-19%2018-47-18.png" alt="Screenshot from 2025-05-19 18-47-18" width="200px" height="auto">
+    <img src="./_screenshots/dark_01_main.png" alt="dark 01_main" width="200px" height="auto">
+    <img src="./_screenshots/dark_02_settings.png" alt="dark 02_settings" width="200px" height="auto">
+    <img src="./_screenshots/dark_03_new_password.png" alt="dark 03_new_password" width="200px" height="auto">
+    <img src="./_screenshots/dark_04_password_detail.png" alt="dark 04_password_detail" width="200px" height="auto">
+    <img src="./_screenshots/dark_05_edit_password.png" alt="dark 05_edit_password" width="200px" height="auto">
+    <img src="./_screenshots/dark_06_share_qr.png" alt="dark 06_share_qr" width="200px" height="auto">
+    <img src="./_screenshots/dark_07_delete_warning.png" alt="dark 07_delete_warning" width="200px" height="auto">
+    <img src="./_screenshots/dark_08_replace_key_warning.png" alt="dark 08_replace_key_warning" width="200px" height="auto">
+    <img src="./_screenshots/dark_09_auth_fingerprint.png" alt="dark 09_auth_fingerprint" width="200px" height="auto">
+    <img src="./_screenshots/dark_10_auth_pin.png" alt="dark 10_auth_pin" width="200px" height="auto">
+</div>
+
+<div style="display: flex">
+    <img src="./_screenshots/light_01_main.png" alt="light 01_main" width="200px" height="auto">
+    <img src="./_screenshots/light_02_settings.png" alt="light 02_settings" width="200px" height="auto">
+    <img src="./_screenshots/light_03_new_password.png" alt="light 03_new_password" width="200px" height="auto">
+    <img src="./_screenshots/light_04_password_detail.png" alt="light 04_password_detail" width="200px" height="auto">
+    <img src="./_screenshots/light_05_edit_password.png" alt="light 05_edit_password" width="200px" height="auto">
+    <img src="./_screenshots/light_06_share_qr.png" alt="light 06_share_qr" width="200px" height="auto">
+    <img src="./_screenshots/light_07_delete_warning.png" alt="light 07_delete_warning" width="200px" height="auto">
+    <img src="./_screenshots/light_08_replace_key_warning.png" alt="light 08_replace_key_warning" width="200px" height="auto">
+    <img src="./_screenshots/light_09_auth_fingerprint.png" alt="light 09_auth_fingerprint" width="200px" height="auto">
+    <img src="./_screenshots/light_10_auth_pin.png" alt="light 10_auth_pin" width="200px" height="auto">
 </div>
 
 ```sh

@@ -1,8 +1,9 @@
 package pl.filipizydorczyk.passwordmanager.ui.composable
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -11,10 +12,11 @@ fun AddPasswordFloatingButton(
 ) {
     FloatingActionButton(
         onClick = { onClick() },
-        shape = CircleShape,
-        containerColor = MaterialTheme.colorScheme.primary
+        shape = MaterialTheme.shapes.large,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     ) {
-        Text(text = "+", color = MaterialTheme.colorScheme.onPrimary)
+        Icon(imageVector = Icons.Filled.Add, contentDescription = "Add password")
     }
 }
 

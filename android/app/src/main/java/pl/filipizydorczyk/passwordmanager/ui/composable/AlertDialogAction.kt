@@ -1,7 +1,9 @@
 package pl.filipizydorczyk.passwordmanager.ui.composable
 
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,7 +21,7 @@ fun AlertDialogAction(
     if(open) {
         AlertDialog(
             icon = {
-                Icon(icon, contentDescription = "Example Icon")
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.error)
             },
             title = {
                 Text(text = dialogTitle)
@@ -34,7 +36,8 @@ fun AlertDialogAction(
                 TextButton(
                     onClick = {
                         onConfirmation()
-                    }
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text("Confirm")
                 }
